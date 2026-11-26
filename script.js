@@ -66,6 +66,7 @@ async function init() {
 
   const params = new URLSearchParams(window.location.search);
   const token = _getTokenFromPath() || params.get('to') || params.get('token') || params.get('id');
+  const demoRequested = params.get('demo') === '1';
 
   let config = null;
   const isMainLetterSite = window.location.hostname === 'letter.for-you-always.my.id';
@@ -92,12 +93,18 @@ async function init() {
     }
   }
 
-  if (isMainLetterSite && (!token || !config)) {
+  if (isMainLetterSite && !token && !demoRequested) {
+    document.querySelector('#state-loading .loading-seal')?.classList.add('hidden');
+    document.querySelector('#state-loading .loading-label')?.classList.add('hidden');
+    document.getElementById('home-entry')?.classList.remove('hidden');
+    document.getElementById('state-loading')?.classList.add('is-home');
+    return;
+  }
+
+  if (isMainLetterSite && token && !config) {
     const label = document.querySelector('#state-loading .loading-label');
     if (label) {
-      label.textContent = token
-        ? 'Surat belum berhasil dimuat. Periksa koneksi lalu coba lagi.'
-        : 'Link surat belum lengkap. Minta link lengkap dari pengirim.';
+      label.textContent = 'Surat belum berhasil dimuat. Periksa koneksi lalu coba lagi.';
       if (token) {
         const retry = document.createElement('button');
         retry.type = 'button';

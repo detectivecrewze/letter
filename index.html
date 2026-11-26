@@ -28,7 +28,7 @@
     rel="stylesheet">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 
 <body>
@@ -105,6 +105,36 @@
       </svg>
     </div>
     <p class="loading-label">Opening your letter…</p>
+
+    <main id="home-entry" class="home-entry hidden" aria-labelledby="home-entry-title">
+      <article class="home-letter-card">
+        <span class="home-card-tag">Private correspondence</span>
+        <div class="home-lock-seal" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="30" fill="currentColor" fill-opacity=".08"/>
+            <path d="M21.5 29V23.5C21.5 17.7 26.2 13 32 13s10.5 4.7 10.5 10.5V29" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="17" y="28" width="30" height="24" rx="7" stroke="currentColor" stroke-width="2.4"/>
+            <path d="M32 37.5a3.4 3.4 0 0 0-1.6 6.4V47h3.2v-3.1a3.4 3.4 0 0 0-1.6-6.4Z" fill="currentColor"/>
+          </svg>
+        </div>
+        <p class="home-kicker">For you, Always.</p>
+        <h1 id="home-entry-title">A letter is waiting<br><em>to be opened.</em></h1>
+        <p class="home-intro">Setiap surat punya link pribadinya sendiri. Jika kamu sampai di sini tanpa link, kamu tetap bisa melihat contoh pengalamannya.</p>
+        <a class="home-demo-button" href="/?demo=1">
+          <span>Buka surat contoh</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12h13M14 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <p class="home-private-note">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M6.5 8V6.5a3.5 3.5 0 0 1 7 0V8M5 8h10v8H5V8Z" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Punya surat pribadi? Buka link lengkap dari pengirim.
+        </p>
+      </article>
+      <p class="home-signature">sealed with care · est. 2025</p>
+    </main>
   </div>
 
   <!-- ══════════════════════════════════════════════════════ -->
@@ -277,7 +307,7 @@
   <script src="config.js"></script>
   <script src="i18n.js"></script>
   <!-- Main logic -->
-  <script src="script.js?v=2"></script>
+  <script src="script.js?v=3"></script>
   <!-- Particles effect -->
   <script src="particles.js"></script>
 
