@@ -131,36 +131,65 @@ async function init() {
   showState('loading');
 
   const params = new URLSearchParams(window.location.search);
-  const token = params.get('to') || params.get('token') || params.get('id') || _getTokenFromPath();
+  const token = _getTokenFromPath() || params.get('to') || params.get('token') || params.get('id');
 
   let config = null;
+  const isMainLetterSite = window.location.hostname === 'letter.for-you-always.my.id';
 
-  // ── 1. Online Mode (fetch from KV) ──
+  // A customer link must never show the bundled sample letter when KV is slow.
   if (token) {
-    try {
-      const cacheBuster = `&_cb=${Date.now()}`;
-      const res = await fetch(`${WORKER_URL}/get-config?id=${encodeURIComponent(token)}${cacheBuster}`, {
-        cache: 'no-store',
-        headers: { 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' }
-      });
-      if (res.ok) {
-        config = _normalizeConfig(await res.json());
+    for (let attempt = 0; attempt < 3 && !config; attempt++) {
+      try {
+        const res = await fetch(`${WORKER_URL}/get-config?id=${encodeURIComponent(token)}&_cb=${Date.now()}`, {
+          cache: 'no-store',
+          headers: { 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' }
+        });
+        if (res.status === 404) break;
+        if (!res.ok) throw new Error(`Worker returned ${res.status}`);
+        const fetched = await res.json();
+        if (fetched.giftId && fetched.giftId !== token && fetched.studioToken !== token) {
+          throw new Error('Gift ID does not match URL');
+        }
+        config = _normalizeConfig(fetched);
+      } catch (err) {
+        console.warn('[Letter] Could not load gift', err);
       }
-    } catch (err) {
-      console.warn('[Vintage] Database fetch failed, falling back...', err.message);
+      if (!config && attempt < 2) await new Promise(resolve => setTimeout(resolve, 500 * (attempt + 1)));
     }
   }
 
-  // ── 2. Standalone Mode (config.js) ──
-  if (!config) {
-    if (window.STANDALONE_CONFIG && Object.keys(window.STANDALONE_CONFIG).length > 0) {
-      config = _normalizeConfig(window.STANDALONE_CONFIG);
+  if (isMainLetterSite && (!token || !config)) {
+    const label = document.querySelector('#state-loading .loading-label');
+    if (label) {
+      label.textContent = token
+        ? 'Surat belum berhasil dimuat. Periksa koneksi lalu coba lagi.'
+        : 'Link surat belum lengkap. Minta link lengkap dari pengirim.';
+      if (token) {
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.textContent = 'Coba lagi';
+        retry.style.cssText = 'display:block;margin:20px auto;padding:12px 24px;border:1px solid currentColor;border-radius:999px;background:transparent;color:inherit;font:inherit;cursor:pointer';
+        retry.addEventListener('click', () => window.location.reload());
+        label.insertAdjacentElement('afterend', retry);
+      }
     }
+    return;
   }
 
-  // ── 3. Demo Mode ──
-  if (!config) {
-    config = _demoConfig();
+  // Standalone customer sites may intentionally use their own local config.
+  if (!config && window.STANDALONE_CONFIG && Object.keys(window.STANDALONE_CONFIG).length > 0) {
+    config = _normalizeConfig(window.STANDALONE_CONFIG);
+  }
+  if (!config) config = _demoConfig();
+
+  // An old share link continues to open the customer's current template.
+  if (isMainLetterSite && token && config.templateType) {
+    const paths = { classic: `/${token}`, airmail: `/airmail/${token}`, ribbon: `/ribbon/${token}`, vintage: `/vintage/${token}` };
+    const canonical = paths[config.templateType];
+    if (canonical && window.location.pathname !== canonical) {
+      window.location.replace(canonical);
+      return;
+    }
   }
 
   LetterI18n.initGift(config);
