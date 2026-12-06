@@ -15,6 +15,15 @@ const Publisher = (() => {
     document.getElementById('delivery-request-backdrop')?.addEventListener('click', _closeDeliveryRequest);
     document.querySelectorAll('input[name="delivery-mode"]').forEach((input) => input.addEventListener('change', _syncDeliveryMode));
     document.querySelectorAll('input[name="delivery-channel"]').forEach((input) => input.addEventListener('change', _syncDeliveryChannel));
+    ['delivery-date', 'delivery-time'].forEach((id) => {
+      const input = document.getElementById(id);
+      input?.addEventListener('input', _syncDeliveryDisplays);
+      input?.addEventListener('change', _syncDeliveryDisplays);
+      input?.addEventListener('click', (event) => {
+        try { event.currentTarget.showPicker?.(); } catch { /* Native tap still works when showPicker is unavailable. */ }
+      });
+    });
+    document.getElementById('delivery-timezone')?.addEventListener('change', _syncDeliveryMinDate);
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !document.getElementById('modal-delivery-request')?.classList.contains('hidden')) _closeDeliveryRequest();
     });
@@ -498,6 +507,8 @@ const Publisher = (() => {
     if ([...zoneInput.options].some((option) => option.value === browserZone)) zoneInput.value = browserZone;
     _syncDeliveryMode();
     _syncDeliveryChannel();
+    _syncDeliveryMinDate();
+    _syncDeliveryDisplays();
     document.body.classList.add('overflow-hidden');
     _toggleModal('modal-delivery-request', true);
   }
@@ -516,6 +527,34 @@ const Publisher = (() => {
     const social = document.querySelector('input[name="delivery-channel"]:checked')?.value !== 'whatsapp';
     document.getElementById('delivery-whatsapp-wrap')?.classList.toggle('hidden', social);
     document.getElementById('delivery-social-wrap')?.classList.toggle('hidden', !social);
+  }
+
+  function _syncDeliveryMinDate() {
+    const zone = document.getElementById('delivery-timezone')?.value || 'Asia/Jakarta';
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+      timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date()).map(({ type, value }) => [type, value]));
+    const input = document.getElementById('delivery-date');
+    if (input) input.min = `${parts.year}-${parts.month}-${parts.day}`;
+  }
+
+  function _syncDeliveryDisplays() {
+    const date = document.getElementById('delivery-date')?.value || '';
+    const time = document.getElementById('delivery-time')?.value || '';
+    const dateDisplay = document.getElementById('delivery-date-display');
+    const timeDisplay = document.getElementById('delivery-time-display');
+    const locale = LetterI18n.get() === 'en' ? 'en-US' : 'id-ID';
+    if (dateDisplay) {
+      const parsed = date ? new Date(`${date}T00:00:00Z`) : null;
+      dateDisplay.textContent = parsed && !Number.isNaN(parsed.getTime())
+        ? new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(parsed)
+        : LetterI18n.t('Pilih tanggal');
+      dateDisplay.classList.toggle('is-filled', Boolean(date));
+    }
+    if (timeDisplay) {
+      timeDisplay.textContent = time || LetterI18n.t('Pilih jam');
+      timeDisplay.classList.toggle('is-filled', Boolean(time));
+    }
   }
 
   function _validSocialProfile(value, channel) {
@@ -544,11 +583,8 @@ const Publisher = (() => {
     const recipientNumber = document.getElementById('delivery-recipient-number')?.value.trim() || '';
     const socialProfile = document.getElementById('delivery-social-profile')?.value.trim() || '';
     const senderName = document.getElementById('delivery-sender-name')?.value.trim() || '';
-    const day = document.getElementById('delivery-day')?.value.trim() || '';
-    const month = document.getElementById('delivery-month')?.value || '';
-    const year = document.getElementById('delivery-year')?.value.trim() || '';
-    const hour = document.getElementById('delivery-hour')?.value.trim() || '';
-    const minute = document.getElementById('delivery-minute')?.value.trim() || '';
+    const date = document.getElementById('delivery-date')?.value || '';
+    const time = document.getElementById('delivery-time')?.value || '';
     const zone = document.getElementById('delivery-timezone')?.value || 'Asia/Jakarta';
     const offsets = { 'Asia/Jakarta': '+07:00', 'Asia/Makassar': '+08:00', 'Asia/Jayapura': '+09:00', 'Asia/Kuala_Lumpur': '+08:00' };
     if (!['anonymous', 'courier'].includes(mode) || !['whatsapp', 'instagram', 'tiktok'].includes(channel) || !offsets[zone]) return;
@@ -572,14 +608,12 @@ const Publisher = (() => {
       document.getElementById('delivery-sender-name')?.focus();
       return;
     }
-    if (!/^\d{1,2}$/.test(day) || !/^\d{2}$/.test(month) || !/^\d{4}$/.test(year) || !/^\d{1,2}$/.test(hour) || !/^\d{1,2}$/.test(minute) || Number(hour) > 23 || Number(minute) > 59) {
-      Studio.showToast(LetterI18n.t('Isi tanggal, bulan, tahun, jam, dan menit pengiriman.'));
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
+      Studio.showToast(LetterI18n.t('Pilih tanggal dan jam pengiriman.'));
       return;
     }
-    const date = `${year}-${month}-${day.padStart(2, '0')}`;
-    const time = `${hour.padStart(2, '0')}:${minute.padStart(2, '0')}`;
     const calendarDate = new Date(`${date}T00:00:00Z`);
-    if (Number.isNaN(calendarDate.getTime()) || calendarDate.getUTCFullYear() !== Number(year) || calendarDate.getUTCMonth() + 1 !== Number(month) || calendarDate.getUTCDate() !== Number(day)) {
+    if (Number.isNaN(calendarDate.getTime()) || calendarDate.toISOString().slice(0, 10) !== date) {
       Studio.showToast(LetterI18n.t('Tanggal pengiriman tidak valid.'));
       return;
     }
