@@ -36,8 +36,8 @@
       en: 'Get a gift link with your own domain (e.g. <em>your-name.vercel.app</em>) and create an experience that feels truly personal.<br><br>In addition to an exclusive link, you can also automatically create new letters from this studio editor.'
     },
     'anonymous-delivery-desc': {
-      id: 'Pilih kirim tanpa nama atau lewat kami sebagai kurir pesan. Atur waktu kirimnya, lalu konfirmasi lewat WhatsApp.',
-      en: 'Choose anonymous delivery or let us act as your message courier. Set the delivery time, then confirm it on WhatsApp.'
+      id: 'Pilih kirim tanpa nama atau lewat kami sebagai kurir pesan, melalui WhatsApp, Instagram, atau TikTok. Atur waktunya, lalu konfirmasi lewat WhatsApp.',
+      en: 'Choose anonymous delivery or let us act as your message courier via WhatsApp, Instagram, or TikTok. Set the delivery time, then confirm it on WhatsApp.'
     },
     'multi-device-desc': {
       id: 'Surat ini sudah dioptimalkan sepenuhnya untuk pengalaman <strong>Desktop & Mobile terbaik</strong>.',
@@ -117,11 +117,17 @@
     ['Contoh: Raka', 'Example: Raka'],
     ['Nomor WhatsApp penerima', 'Recipient WhatsApp number'],
     ['+62... atau +60...', '+62... or +60...'],
+    ['Kirim lewat mana?', 'Where should we send it?'],
+    ['Username / link profil penerima', 'Recipient username / profile link'],
+    ['@username atau link profil', '@username or profile link'],
+    ['Saya sudah memastikan akun penerima tidak private. Pengiriman DM bergantung pada pengaturan akun penerima.', 'I have confirmed that the recipient account is public. DM delivery depends on the recipient account settings.'],
     ['Tanggal kirim', 'Delivery date'], ['Jam kirim', 'Delivery time'], ['Zona waktu', 'Time zone'],
     ['Jadwal berlaku setelah admin mengonfirmasi dan pembayaran tambahan selesai. Untuk kirim anonymous, pastikan isi surat juga tidak mengungkap identitasmu.', 'The schedule is confirmed after our team approves it and the extra payment is complete. For anonymous delivery, make sure the letter itself does not reveal your identity.'],
     ['Lanjut ke WhatsApp ↗', 'Continue to WhatsApp ↗'],
     ['Letter ID tidak ditemukan. Buka kembali link Studio kamu.', 'Letter ID not found. Please reopen your Studio link.'],
     ['Isi nomor WhatsApp penerima dengan kode negara, misalnya +62 atau +60.', 'Enter the recipient WhatsApp number with a country code, such as +62 or +60.'],
+    ['Isi @username atau link profil Instagram/TikTok yang valid.', 'Enter a valid @username or Instagram/TikTok profile link.'],
+    ['Pastikan akun penerima tidak private.', 'Confirm that the recipient account is public.'],
     ['Isi nama pengirim yang boleh disebut.', 'Enter the sender name we may mention.'],
     ['Pilih tanggal dan jam pengiriman.', 'Choose a delivery date and time.'],
     ['Pilih waktu pengiriman yang akan datang.', 'Choose a future delivery time.'],

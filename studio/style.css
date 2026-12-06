@@ -339,6 +339,21 @@ textarea,
   }
 }
 
+#modal-delivery-request input[type="date"],
+#modal-delivery-request input[type="time"] {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 16px;
+}
+
+#modal-delivery-request input[type="date"]::-webkit-date-and-time-value,
+#modal-delivery-request input[type="time"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 /* ── Floating Publish ── */
 #publish-container {
   margin-top: 4rem;

@@ -14,6 +14,7 @@ const Publisher = (() => {
     document.getElementById('btn-cancel-delivery-request')?.addEventListener('click', _closeDeliveryRequest);
     document.getElementById('delivery-request-backdrop')?.addEventListener('click', _closeDeliveryRequest);
     document.querySelectorAll('input[name="delivery-mode"]').forEach((input) => input.addEventListener('change', _syncDeliveryMode));
+    document.querySelectorAll('input[name="delivery-channel"]').forEach((input) => input.addEventListener('change', _syncDeliveryChannel));
     document.getElementById('delivery-timezone')?.addEventListener('change', _syncDeliveryMinDate);
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !document.getElementById('modal-delivery-request')?.classList.contains('hidden')) _closeDeliveryRequest();
@@ -497,17 +498,26 @@ const Publisher = (() => {
     const zoneInput = document.getElementById('delivery-timezone');
     if ([...zoneInput.options].some((option) => option.value === browserZone)) zoneInput.value = browserZone;
     _syncDeliveryMode();
+    _syncDeliveryChannel();
     _syncDeliveryMinDate();
+    document.body.classList.add('overflow-hidden');
     _toggleModal('modal-delivery-request', true);
   }
 
   function _closeDeliveryRequest() {
     _toggleModal('modal-delivery-request', false);
+    document.body.classList.remove('overflow-hidden');
   }
 
   function _syncDeliveryMode() {
     const courier = document.querySelector('input[name="delivery-mode"]:checked')?.value === 'courier';
     document.getElementById('delivery-sender-wrap')?.classList.toggle('hidden', !courier);
+  }
+
+  function _syncDeliveryChannel() {
+    const social = document.querySelector('input[name="delivery-channel"]:checked')?.value !== 'whatsapp';
+    document.getElementById('delivery-whatsapp-wrap')?.classList.toggle('hidden', social);
+    document.getElementById('delivery-social-wrap')?.classList.toggle('hidden', !social);
   }
 
   function _syncDeliveryMinDate() {
@@ -519,6 +529,19 @@ const Publisher = (() => {
     if (input) input.min = `${parts.year}-${parts.month}-${parts.day}`;
   }
 
+  function _validSocialProfile(value, channel) {
+    if (/^@?[a-zA-Z0-9._]{1,40}$/.test(value)) return true;
+    try {
+      const url = new URL(value);
+      const hosts = channel === 'instagram'
+        ? ['instagram.com', 'www.instagram.com']
+        : ['tiktok.com', 'www.tiktok.com', 'm.tiktok.com', 'vm.tiktok.com'];
+      return url.protocol === 'https:' && hosts.includes(url.hostname.toLowerCase()) && url.pathname !== '/';
+    } catch {
+      return false;
+    }
+  }
+
   function _submitDeliveryRequest(event) {
     event.preventDefault();
     const token = Auth.getToken();
@@ -528,16 +551,28 @@ const Publisher = (() => {
     }
 
     const mode = document.querySelector('input[name="delivery-mode"]:checked')?.value;
+    const channel = document.querySelector('input[name="delivery-channel"]:checked')?.value;
     const recipientNumber = document.getElementById('delivery-recipient-number')?.value.trim() || '';
+    const socialProfile = document.getElementById('delivery-social-profile')?.value.trim() || '';
     const senderName = document.getElementById('delivery-sender-name')?.value.trim() || '';
     const date = document.getElementById('delivery-date')?.value || '';
     const time = document.getElementById('delivery-time')?.value || '';
     const zone = document.getElementById('delivery-timezone')?.value || 'Asia/Jakarta';
     const offsets = { 'Asia/Jakarta': '+07:00', 'Asia/Makassar': '+08:00', 'Asia/Jayapura': '+09:00', 'Asia/Kuala_Lumpur': '+08:00' };
-    if (!['anonymous', 'courier'].includes(mode) || !offsets[zone]) return;
-    if (!/^\+?[\d\s().-]+$/.test(recipientNumber) || !/^\+?\d{8,15}$/.test(recipientNumber.replace(/[\s().-]/g, ''))) {
+    if (!['anonymous', 'courier'].includes(mode) || !['whatsapp', 'instagram', 'tiktok'].includes(channel) || !offsets[zone]) return;
+    if (channel === 'whatsapp' && (!/^\+?[\d\s().-]+$/.test(recipientNumber) || !/^\+?\d{8,15}$/.test(recipientNumber.replace(/[\s().-]/g, '')))) {
       Studio.showToast(LetterI18n.t('Isi nomor WhatsApp penerima dengan kode negara, misalnya +62 atau +60.'));
       document.getElementById('delivery-recipient-number')?.focus();
+      return;
+    }
+    if (channel !== 'whatsapp' && !_validSocialProfile(socialProfile, channel)) {
+      Studio.showToast(LetterI18n.t('Isi @username atau link profil Instagram/TikTok yang valid.'));
+      document.getElementById('delivery-social-profile')?.focus();
+      return;
+    }
+    if (channel !== 'whatsapp' && !document.getElementById('delivery-social-public')?.checked) {
+      Studio.showToast(LetterI18n.t('Pastikan akun penerima tidak private.'));
+      document.getElementById('delivery-social-public')?.focus();
       return;
     }
     if (mode === 'courier' && !senderName) {
@@ -563,12 +598,16 @@ const Publisher = (() => {
     const letterPath = `${pathMap[templateType] || '/'}${encodeURIComponent(token)}`;
     const letterUrl = `${location.origin}${letterPath}`;
     const published = Auth.getInitialConfig()?.status === 'published';
+    const channelLabel = { whatsapp: 'WhatsApp', instagram: 'Instagram DM', tiktok: 'TikTok DM' }[channel];
+    const contact = channel === 'whatsapp' ? recipientNumber : socialProfile;
     const waMsg = encodeURIComponent(
       `REQUEST KIRIM ${mode === 'anonymous' ? 'ANONYMOUS' : 'PERANTARA / KURIR PESAN'} — LETTER EDITION (+5K)\n\n` +
       `Letter ID: ${token}\n` +
       `Link surat: ${letterUrl}\n` +
       `Status surat: ${published ? 'Sudah dipublish' : 'Belum dipublish'}\n` +
-      `Nomor WhatsApp penerima: ${recipientNumber}\n` +
+      `Kanal pengiriman: ${channelLabel}\n` +
+      `Kontak penerima: ${contact}\n` +
+      (channel === 'whatsapp' ? '' : `Akun penerima tidak private: Sudah dikonfirmasi customer\n`) +
       `Cara kirim: ${mode === 'anonymous' ? 'Anonymous, jangan sebut nama pengirim' : `Perantara, sebut nama pengirim: ${senderName}`}\n` +
       `Jadwal kirim: ${scheduleDate}, ${time} (${zoneLabel})\n\n` +
       `Halo admin, mohon bantu kirim surat ini sesuai pilihan dan jadwal di atas. Mohon konfirmasi ketersediaan jadwal dan pembayaran tambahan Rp5.000 sebelum dikirim.${mode === 'anonymous' ? '\nSaya akan memastikan isi surat tidak mengungkap identitas saya.' : ''}`
