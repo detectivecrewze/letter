@@ -36,8 +36,8 @@
       en: 'Get a gift link with your own domain (e.g. <em>your-name.vercel.app</em>) and create an experience that feels truly personal.<br><br>In addition to an exclusive link, you can also automatically create new letters from this studio editor.'
     },
     'anonymous-delivery-desc': {
-      id: 'Kami bantu kirim link surat ke WhatsApp penerima tanpa menyebut nama pengirim. Pastikan isi surat tidak mengungkap identitasmu. Siapkan nomor penerima dan konfirmasi biaya lewat chat.',
-      en: 'We can send your letter link to the recipient on WhatsApp without naming the sender. Make sure the letter itself does not reveal your identity. Have their number ready and confirm the fee in chat.'
+      id: 'Pilih kirim tanpa nama atau lewat kami sebagai kurir pesan. Atur waktu kirimnya, lalu konfirmasi lewat WhatsApp.',
+      en: 'Choose anonymous delivery or let us act as your message courier. Set the delivery time, then confirm it on WhatsApp.'
     },
     'multi-device-desc': {
       id: 'Surat ini sudah dioptimalkan sepenuhnya untuk pengalaman <strong>Desktop & Mobile terbaik</strong>.',
@@ -105,7 +105,26 @@
     ['Bonus Surat Aktif!', 'Bonus Letter Active!'], ['Kamu berhak mendapatkan 1 surat tambahan secara gratis untuk orang lain.', 'You are eligible for one free additional letter for someone else.'],
     ['Buat Surat Bonus Sekarang', 'Create a Bonus Letter Now'], ['Surat Bonus Dibuat', 'Bonus Letter Created'],
     ['Buka Studio Bonus', 'Open Bonus Studio'], ['Request Link Pribadi (+5K)', 'Request a Private Link (+5K)'],
-    ['Kirim Pesan secara Anonim (+5K)', 'Send Anonymously (+5K)'],
+    ['Kirim Anonymous / Perantara (+5K)', 'Anonymous / Message Courier (+5K)'],
+    ['Layanan tambahan · Rp5.000', 'Extra service · Rp5,000'],
+    ['Kirim lewat kami', 'Let us deliver it'],
+    ['Tentukan cara dan waktu pengiriman suratmu. Kami akan mengonfirmasi permintaan ini lewat WhatsApp.', 'Choose how and when your letter should be delivered. We will confirm your request on WhatsApp.'],
+    ['Cara mengirim', 'Delivery method'],
+    ['Nama pengirim tidak disebut saat kami mengirim link surat.', 'We will not name the sender when sharing the letter link.'],
+    ['Perantara / kurir pesan', 'Message courier'],
+    ['Kami kirim atas namamu dan menyebut nama yang kamu pilih.', 'We deliver on your behalf and mention the name you choose.'],
+    ['Nama pengirim yang boleh disebut', 'Sender name we may mention'],
+    ['Contoh: Raka', 'Example: Raka'],
+    ['Nomor WhatsApp penerima', 'Recipient WhatsApp number'],
+    ['+62... atau +60...', '+62... or +60...'],
+    ['Tanggal kirim', 'Delivery date'], ['Jam kirim', 'Delivery time'], ['Zona waktu', 'Time zone'],
+    ['Jadwal berlaku setelah admin mengonfirmasi dan pembayaran tambahan selesai. Untuk kirim anonymous, pastikan isi surat juga tidak mengungkap identitasmu.', 'The schedule is confirmed after our team approves it and the extra payment is complete. For anonymous delivery, make sure the letter itself does not reveal your identity.'],
+    ['Lanjut ke WhatsApp ↗', 'Continue to WhatsApp ↗'],
+    ['Letter ID tidak ditemukan. Buka kembali link Studio kamu.', 'Letter ID not found. Please reopen your Studio link.'],
+    ['Isi nomor WhatsApp penerima dengan kode negara, misalnya +62 atau +60.', 'Enter the recipient WhatsApp number with a country code, such as +62 or +60.'],
+    ['Isi nama pengirim yang boleh disebut.', 'Enter the sender name we may mention.'],
+    ['Pilih tanggal dan jam pengiriman.', 'Choose a delivery date and time.'],
+    ['Pilih waktu pengiriman yang akan datang.', 'Choose a future delivery time.'],
     ['Tersimpan Otomatis', 'Saved Automatically'], ['Surat akan dipublish dan siap dikirimkan', 'The letter will be published and ready to send'],
     ['Dukungan Multi-Perangkat', 'Multi-Device Support'], ['Lanjutkan & Publish', 'Continue & Publish'], ['Batal', 'Cancel'],
     ['Surat Tercipta', 'Letter Created'], ['Download Barcode', 'Download Barcode'], ['Salin', 'Copy'], ['Lihat Surat', 'View Letter'],
@@ -177,7 +196,7 @@
       }
     });
 
-    const skipSelector = '#memory-desc-hint, #memory-upload-specs, #envelope-name-hint, #gif-footer-hint, #typewriter-hint-desc, #studio-security-desc, #vip-link-desc, #multi-device-desc, #ai-result-text';
+    const skipSelector = '#memory-desc-hint, #memory-upload-specs, #envelope-name-hint, #gif-footer-hint, #typewriter-hint-desc, #studio-security-desc, #vip-link-desc, #anonymous-delivery-desc, #multi-device-desc, #ai-result-text';
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {

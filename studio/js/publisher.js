@@ -9,6 +9,15 @@ const Publisher = (() => {
     document.getElementById('submit-btn')?.addEventListener('click', _handlePublishClick);
     document.getElementById('btn-publish-vip')?.addEventListener('click', _handleVipClick);
     document.getElementById('btn-request-anonymous')?.addEventListener('click', _handleAnonymousRequest);
+    document.getElementById('form-delivery-request')?.addEventListener('submit', _submitDeliveryRequest);
+    document.getElementById('btn-close-delivery-request')?.addEventListener('click', _closeDeliveryRequest);
+    document.getElementById('btn-cancel-delivery-request')?.addEventListener('click', _closeDeliveryRequest);
+    document.getElementById('delivery-request-backdrop')?.addEventListener('click', _closeDeliveryRequest);
+    document.querySelectorAll('input[name="delivery-mode"]').forEach((input) => input.addEventListener('change', _syncDeliveryMode));
+    document.getElementById('delivery-timezone')?.addEventListener('change', _syncDeliveryMinDate);
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !document.getElementById('modal-delivery-request')?.classList.contains('hidden')) _closeDeliveryRequest();
+    });
 
     // Publish modal
     document.getElementById('btn-confirm-name')?.addEventListener('click', _doPublish);
@@ -480,12 +489,74 @@ const Publisher = (() => {
   }
 
   function _handleAnonymousRequest() {
+    if (!Auth.getToken()) {
+      Studio.showToast(LetterI18n.t('Letter ID tidak ditemukan. Buka kembali link Studio kamu.'));
+      return;
+    }
+    const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const zoneInput = document.getElementById('delivery-timezone');
+    if ([...zoneInput.options].some((option) => option.value === browserZone)) zoneInput.value = browserZone;
+    _syncDeliveryMode();
+    _syncDeliveryMinDate();
+    _toggleModal('modal-delivery-request', true);
+  }
+
+  function _closeDeliveryRequest() {
+    _toggleModal('modal-delivery-request', false);
+  }
+
+  function _syncDeliveryMode() {
+    const courier = document.querySelector('input[name="delivery-mode"]:checked')?.value === 'courier';
+    document.getElementById('delivery-sender-wrap')?.classList.toggle('hidden', !courier);
+  }
+
+  function _syncDeliveryMinDate() {
+    const zone = document.getElementById('delivery-timezone')?.value || 'Asia/Jakarta';
+    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+      timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit'
+    }).formatToParts(new Date()).map(({ type, value }) => [type, value]));
+    const input = document.getElementById('delivery-date');
+    if (input) input.min = `${parts.year}-${parts.month}-${parts.day}`;
+  }
+
+  function _submitDeliveryRequest(event) {
+    event.preventDefault();
     const token = Auth.getToken();
     if (!token) {
-      Studio.showToast('Letter ID tidak ditemukan. Buka kembali link Studio kamu.');
+      Studio.showToast(LetterI18n.t('Letter ID tidak ditemukan. Buka kembali link Studio kamu.'));
       return;
     }
 
+    const mode = document.querySelector('input[name="delivery-mode"]:checked')?.value;
+    const recipientNumber = document.getElementById('delivery-recipient-number')?.value.trim() || '';
+    const senderName = document.getElementById('delivery-sender-name')?.value.trim() || '';
+    const date = document.getElementById('delivery-date')?.value || '';
+    const time = document.getElementById('delivery-time')?.value || '';
+    const zone = document.getElementById('delivery-timezone')?.value || 'Asia/Jakarta';
+    const offsets = { 'Asia/Jakarta': '+07:00', 'Asia/Makassar': '+08:00', 'Asia/Jayapura': '+09:00', 'Asia/Kuala_Lumpur': '+08:00' };
+    if (!['anonymous', 'courier'].includes(mode) || !offsets[zone]) return;
+    if (!/^\+?[\d\s().-]+$/.test(recipientNumber) || !/^\+?\d{8,15}$/.test(recipientNumber.replace(/[\s().-]/g, ''))) {
+      Studio.showToast(LetterI18n.t('Isi nomor WhatsApp penerima dengan kode negara, misalnya +62 atau +60.'));
+      document.getElementById('delivery-recipient-number')?.focus();
+      return;
+    }
+    if (mode === 'courier' && !senderName) {
+      Studio.showToast(LetterI18n.t('Isi nama pengirim yang boleh disebut.'));
+      document.getElementById('delivery-sender-name')?.focus();
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
+      Studio.showToast(LetterI18n.t('Pilih tanggal dan jam pengiriman.'));
+      return;
+    }
+    const scheduledAt = Date.parse(`${date}T${time}:00${offsets[zone]}`);
+    if (!Number.isFinite(scheduledAt) || scheduledAt <= Date.now()) {
+      Studio.showToast(LetterI18n.t('Pilih waktu pengiriman yang akan datang.'));
+      return;
+    }
+
+    const scheduleDate = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
+    const zoneLabel = document.getElementById('delivery-timezone').selectedOptions[0].textContent.trim();
     const state = Autosave.buildState();
     const templateType = state.templateType || 'classic';
     const pathMap = { airmail: '/airmail/', ribbon: '/ribbon/', vintage: '/vintage/' };
@@ -493,15 +564,17 @@ const Publisher = (() => {
     const letterUrl = `${location.origin}${letterPath}`;
     const published = Auth.getInitialConfig()?.status === 'published';
     const waMsg = encodeURIComponent(
-      `REQUEST KIRIM PESAN ANONIM — LETTER EDITION (+5K)\n\n` +
+      `REQUEST KIRIM ${mode === 'anonymous' ? 'ANONYMOUS' : 'PERANTARA / KURIR PESAN'} — LETTER EDITION (+5K)\n\n` +
       `Letter ID: ${token}\n` +
       `Link surat: ${letterUrl}\n` +
       `Status surat: ${published ? 'Sudah dipublish' : 'Belum dipublish'}\n` +
-      `Nomor WhatsApp penerima: [isi nomor penerima]\n\n` +
-      `Halo admin, saya ingin dibantu mengirim link surat ini ke penerima tanpa menyebut nama saya. Mohon info pembayaran tambahan Rp5.000 ya.\n\n` +
-      `Saya akan memastikan isi surat tidak mengungkap identitas saya sebelum dikirim.`
+      `Nomor WhatsApp penerima: ${recipientNumber}\n` +
+      `Cara kirim: ${mode === 'anonymous' ? 'Anonymous, jangan sebut nama pengirim' : `Perantara, sebut nama pengirim: ${senderName}`}\n` +
+      `Jadwal kirim: ${scheduleDate}, ${time} (${zoneLabel})\n\n` +
+      `Halo admin, mohon bantu kirim surat ini sesuai pilihan dan jadwal di atas. Mohon konfirmasi ketersediaan jadwal dan pembayaran tambahan Rp5.000 sebelum dikirim.${mode === 'anonymous' ? '\nSaya akan memastikan isi surat tidak mengungkap identitas saya.' : ''}`
     );
     window.open(`https://wa.me/6281936109076?text=${waMsg}`, '_blank', 'noopener,noreferrer');
+    _closeDeliveryRequest();
   }
 
   async function _doClaimBonus() {

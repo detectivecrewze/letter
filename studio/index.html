@@ -1164,10 +1164,10 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M3 7.5 12 13l9-5.5M4 6h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1Z"/>
               <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5h4m-2-2v4"/>
             </svg>
-            <span>Kirim Pesan secara Anonim (+5K)</span>
+            <span>Kirim Anonymous / Perantara (+5K)</span>
           </button>
           <p id="anonymous-delivery-desc" class="text-[9px] text-[#b58756] mt-4 leading-relaxed max-w-[320px] mx-auto opacity-80 italic font-medium text-center">
-            Kami bantu kirim link surat ke WhatsApp penerima tanpa menyebut nama pengirim. Pastikan isi surat tidak mengungkap identitasmu. Siapkan nomor penerima dan konfirmasi biaya lewat chat.
+            Pilih kirim tanpa nama atau lewat kami sebagai kurir pesan. Atur waktu kirimnya, lalu konfirmasi lewat WhatsApp.
           </p>
         </div>
 
@@ -1363,6 +1363,74 @@
         <button id="btn-cancel-bonus-claim"
           class="text-[10px] uppercase tracking-widest text-gray-600 font-bold py-2">Batal</button>
       </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MODAL DELIVERY REQUEST
+  ══════════════════════════════════════ -->
+  <div id="modal-delivery-request" class="hidden fixed inset-0 z-[350] overflow-y-auto p-4 sm:p-6" role="dialog" aria-modal="true" aria-labelledby="delivery-request-title">
+    <div id="delivery-request-backdrop" class="fixed inset-0 bg-[#1e242c]/70 backdrop-blur-sm"></div>
+    <div class="relative mx-auto my-4 w-full max-w-lg rounded-[2rem] border border-[#d4a373]/30 bg-[#fcfaf7] p-6 shadow-2xl sm:my-8 sm:p-9">
+      <button id="btn-close-delivery-request" type="button" class="absolute right-5 top-5 flex h-9 w-9 items-center justify-center rounded-full border border-[#d4a373]/30 text-[#675442] transition-colors hover:bg-[#f3e8da]" aria-label="Tutup">×</button>
+      <p class="mb-2 text-[10px] font-bold uppercase tracking-[0.25em] text-[#b58756]">Layanan tambahan · Rp5.000</p>
+      <h2 id="delivery-request-title" class="mb-2 pr-9 text-3xl text-serif italic text-[#1f2937] sm:text-4xl">Kirim lewat kami</h2>
+      <p class="mb-6 text-sm leading-relaxed text-[#655e58]">Tentukan cara dan waktu pengiriman suratmu. Kami akan mengonfirmasi permintaan ini lewat WhatsApp.</p>
+
+      <form id="form-delivery-request" novalidate>
+        <fieldset class="mb-6">
+          <legend class="mb-3 text-[10px] font-bold uppercase tracking-widest text-[#544b44]">Cara mengirim</legend>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="delivery-mode" value="anonymous" class="peer sr-only" checked>
+              <span class="block h-full rounded-2xl border border-[#d9cabc] bg-white p-4 transition-colors peer-checked:border-[#a97744] peer-checked:bg-[#fff1df] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#a97744]">
+                <strong class="block text-sm text-[#2b2927]">Anonymous</strong>
+                <span class="mt-1 block text-xs leading-relaxed text-[#6b625a]">Nama pengirim tidak disebut saat kami mengirim link surat.</span>
+              </span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="delivery-mode" value="courier" class="peer sr-only">
+              <span class="block h-full rounded-2xl border border-[#d9cabc] bg-white p-4 transition-colors peer-checked:border-[#a97744] peer-checked:bg-[#fff1df] peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-[#a97744]">
+                <strong class="block text-sm text-[#2b2927]">Perantara / kurir pesan</strong>
+                <span class="mt-1 block text-xs leading-relaxed text-[#6b625a]">Kami kirim atas namamu dan menyebut nama yang kamu pilih.</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div id="delivery-sender-wrap" class="mb-5 hidden">
+          <label for="delivery-sender-name" class="mb-2 block text-[10px] font-bold uppercase tracking-widest text-[#544b44]">Nama pengirim yang boleh disebut</label>
+          <input id="delivery-sender-name" type="text" maxlength="80" autocomplete="name" placeholder="Contoh: Raka" class="w-full rounded-xl border border-[#d9cabc] bg-white px-4 py-3 text-sm text-[#2b2927] outline-none focus:border-[#a97744]">
+        </div>
+
+        <div class="mb-5">
+          <label for="delivery-recipient-number" class="mb-2 block text-[10px] font-bold uppercase tracking-widest text-[#544b44]">Nomor WhatsApp penerima</label>
+          <input id="delivery-recipient-number" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+62... atau +60..." class="w-full rounded-xl border border-[#d9cabc] bg-white px-4 py-3 text-sm text-[#2b2927] outline-none focus:border-[#a97744]">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="delivery-date" class="mb-2 block text-[10px] font-bold uppercase tracking-widest text-[#544b44]">Tanggal kirim</label>
+            <input id="delivery-date" type="date" class="w-full min-w-0 rounded-xl border border-[#d9cabc] bg-white px-3 py-3 text-sm text-[#2b2927] outline-none focus:border-[#a97744]">
+          </div>
+          <div>
+            <label for="delivery-time" class="mb-2 block text-[10px] font-bold uppercase tracking-widest text-[#544b44]">Jam kirim</label>
+            <input id="delivery-time" type="time" class="w-full min-w-0 rounded-xl border border-[#d9cabc] bg-white px-3 py-3 text-sm text-[#2b2927] outline-none focus:border-[#a97744]">
+          </div>
+        </div>
+        <div class="mt-3 mb-5">
+          <label for="delivery-timezone" class="mb-2 block text-[10px] font-bold uppercase tracking-widest text-[#544b44]">Zona waktu</label>
+          <select id="delivery-timezone" class="w-full rounded-xl border border-[#d9cabc] bg-white px-3 py-3 text-sm text-[#2b2927] outline-none focus:border-[#a97744]">
+            <option value="Asia/Jakarta">WIB · UTC+7</option>
+            <option value="Asia/Makassar">WITA · UTC+8</option>
+            <option value="Asia/Jayapura">WIT · UTC+9</option>
+            <option value="Asia/Kuala_Lumpur">Malaysia · UTC+8</option>
+          </select>
+        </div>
+        <p class="mb-5 rounded-xl border border-[#e6d4bc] bg-[#fff7e9] px-4 py-3 text-xs leading-relaxed text-[#705640]">Jadwal berlaku setelah admin mengonfirmasi dan pembayaran tambahan selesai. Untuk kirim anonymous, pastikan isi surat juga tidak mengungkap identitasmu.</p>
+        <button type="submit" class="btn-premium w-full text-center">Lanjut ke WhatsApp ↗</button>
+        <button id="btn-cancel-delivery-request" type="button" class="mt-3 w-full py-2 text-center text-[10px] font-bold uppercase tracking-widest text-[#6b625a]">Batal</button>
+      </form>
     </div>
   </div>
 
