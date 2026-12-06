@@ -332,6 +332,13 @@ textarea,
   transform: scale(0.98);
 }
 
+@media (max-width: 480px) {
+  #btn-request-anonymous {
+    padding-inline: 1.25rem;
+    letter-spacing: 0.12em;
+  }
+}
+
 /* ── Floating Publish ── */
 #publish-container {
   margin-top: 4rem;

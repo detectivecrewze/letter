@@ -35,6 +35,10 @@
       id: 'Dapatkan link kado dengan domain sendiri (contoh: <em>nama-kamu.vercel.app</em>) dan buat pengalaman yang terasa lebih personal.<br><br>Selain link eksklusif, kamu juga otomatis bisa membuat surat baru dari studio editor ini.',
       en: 'Get a gift link with your own domain (e.g. <em>your-name.vercel.app</em>) and create an experience that feels truly personal.<br><br>In addition to an exclusive link, you can also automatically create new letters from this studio editor.'
     },
+    'anonymous-delivery-desc': {
+      id: 'Kami bantu kirim link surat ke WhatsApp penerima tanpa menyebut nama pengirim. Pastikan isi surat tidak mengungkap identitasmu. Siapkan nomor penerima dan konfirmasi biaya lewat chat.',
+      en: 'We can send your letter link to the recipient on WhatsApp without naming the sender. Make sure the letter itself does not reveal your identity. Have their number ready and confirm the fee in chat.'
+    },
     'multi-device-desc': {
       id: 'Surat ini sudah dioptimalkan sepenuhnya untuk pengalaman <strong>Desktop & Mobile terbaik</strong>.',
       en: 'This letter is fully optimized for the <strong>best Desktop & Mobile experience</strong>.'
@@ -101,6 +105,7 @@
     ['Bonus Surat Aktif!', 'Bonus Letter Active!'], ['Kamu berhak mendapatkan 1 surat tambahan secara gratis untuk orang lain.', 'You are eligible for one free additional letter for someone else.'],
     ['Buat Surat Bonus Sekarang', 'Create a Bonus Letter Now'], ['Surat Bonus Dibuat', 'Bonus Letter Created'],
     ['Buka Studio Bonus', 'Open Bonus Studio'], ['Request Link Pribadi (+5K)', 'Request a Private Link (+5K)'],
+    ['Kirim Pesan secara Anonim (+5K)', 'Send Anonymously (+5K)'],
     ['Tersimpan Otomatis', 'Saved Automatically'], ['Surat akan dipublish dan siap dikirimkan', 'The letter will be published and ready to send'],
     ['Dukungan Multi-Perangkat', 'Multi-Device Support'], ['Lanjutkan & Publish', 'Continue & Publish'], ['Batal', 'Cancel'],
     ['Surat Tercipta', 'Letter Created'], ['Download Barcode', 'Download Barcode'], ['Salin', 'Copy'], ['Lihat Surat', 'View Letter'],

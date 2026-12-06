@@ -8,6 +8,7 @@ const Publisher = (() => {
   function init() {
     document.getElementById('submit-btn')?.addEventListener('click', _handlePublishClick);
     document.getElementById('btn-publish-vip')?.addEventListener('click', _handleVipClick);
+    document.getElementById('btn-request-anonymous')?.addEventListener('click', _handleAnonymousRequest);
 
     // Publish modal
     document.getElementById('btn-confirm-name')?.addEventListener('click', _doPublish);
@@ -476,6 +477,31 @@ const Publisher = (() => {
     const waBtn = document.getElementById('btn-contact-admin-vip');
     if (waBtn) waBtn.href = `https://wa.me/6281936109076?text=${waMsg}`;
     _toggleModal('modal-success-vip', true);
+  }
+
+  function _handleAnonymousRequest() {
+    const token = Auth.getToken();
+    if (!token) {
+      Studio.showToast('Letter ID tidak ditemukan. Buka kembali link Studio kamu.');
+      return;
+    }
+
+    const state = Autosave.buildState();
+    const templateType = state.templateType || 'classic';
+    const pathMap = { airmail: '/airmail/', ribbon: '/ribbon/', vintage: '/vintage/' };
+    const letterPath = `${pathMap[templateType] || '/'}${encodeURIComponent(token)}`;
+    const letterUrl = `${location.origin}${letterPath}`;
+    const published = Auth.getInitialConfig()?.status === 'published';
+    const waMsg = encodeURIComponent(
+      `REQUEST KIRIM PESAN ANONIM — LETTER EDITION (+5K)\n\n` +
+      `Letter ID: ${token}\n` +
+      `Link surat: ${letterUrl}\n` +
+      `Status surat: ${published ? 'Sudah dipublish' : 'Belum dipublish'}\n` +
+      `Nomor WhatsApp penerima: [isi nomor penerima]\n\n` +
+      `Halo admin, saya ingin dibantu mengirim link surat ini ke penerima tanpa menyebut nama saya. Mohon info pembayaran tambahan Rp5.000 ya.\n\n` +
+      `Saya akan memastikan isi surat tidak mengungkap identitas saya sebelum dikirim.`
+    );
+    window.open(`https://wa.me/6281936109076?text=${waMsg}`, '_blank', 'noopener,noreferrer');
   }
 
   async function _doClaimBonus() {
