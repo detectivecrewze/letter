@@ -634,7 +634,7 @@ const Publisher = (() => {
     const channelLabel = { whatsapp: 'WhatsApp', instagram: 'Instagram DM', tiktok: 'TikTok DM' }[channel];
     const contact = channel === 'whatsapp' ? recipientNumber : socialProfile;
     const waMsg = encodeURIComponent(
-      `REQUEST KIRIM ${mode === 'anonymous' ? 'ANONYMOUS' : 'PERANTARA / KURIR PESAN'} — LETTER EDITION (+5K)\n\n` +
+      `REQUEST KIRIM ${mode === 'anonymous' ? 'ANONYMOUS' : 'PERANTARA / KURIR PESAN'} — LETTER EDITION (+10K)\n\n` +
       `Letter ID: ${token}\n` +
       `Link surat: ${letterUrl}\n` +
       `Status surat: ${published ? 'Sudah dipublish' : 'Belum dipublish'}\n` +
@@ -643,7 +643,7 @@ const Publisher = (() => {
       (channel === 'whatsapp' ? '' : `Akun penerima tidak private: Sudah dikonfirmasi customer\n`) +
       `Cara kirim: ${mode === 'anonymous' ? 'Anonymous, jangan sebut nama pengirim' : `Perantara, sebut nama pengirim: ${senderName}`}\n` +
       `Jadwal kirim: ${scheduleDate}, ${time} (${zoneLabel})\n\n` +
-      `Halo admin, mohon bantu kirim surat ini sesuai pilihan dan jadwal di atas. Mohon konfirmasi ketersediaan jadwal dan pembayaran tambahan Rp5.000 sebelum dikirim.${mode === 'anonymous' ? '\nSaya akan memastikan isi surat tidak mengungkap identitas saya.' : ''}`
+      `Halo admin, mohon bantu kirim surat ini sesuai pilihan dan jadwal di atas. Mohon konfirmasi ketersediaan jadwal dan pembayaran tambahan Rp10.000 sebelum dikirim.${mode === 'anonymous' ? '\nSaya akan memastikan isi surat tidak mengungkap identitas saya.' : ''}`
     );
     window.open(`https://wa.me/6281936109076?text=${waMsg}`, '_blank', 'noopener,noreferrer');
     _closeDeliveryRequest();
