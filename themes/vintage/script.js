@@ -133,11 +133,11 @@ async function init() {
   const params = new URLSearchParams(window.location.search);
   const token = _getTokenFromPath() || params.get('to') || params.get('token') || params.get('id');
 
-  let config = null;
+  let config = window.LetterDemoProjects?.get(token) || null;
   const isMainLetterSite = window.location.hostname === 'letter.for-you-always.my.id';
 
   // A customer link must never show the bundled sample letter when KV is slow.
-  if (token) {
+  if (token && !config) {
     for (let attempt = 0; attempt < 3 && !config; attempt++) {
       try {
         const res = await fetch(`${WORKER_URL}/get-config?id=${encodeURIComponent(token)}&_cb=${Date.now()}`, {
