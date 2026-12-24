@@ -728,24 +728,25 @@ function _initSecretMemory(config) {
   if (!modal || !openBtn || list.length === 0) return;
 
   let currentIndex = 0;
+  let openTimer = null;
+  let closeTimer = null;
 
   function _renderSlide(idx) {
     const item = list[idx];
     if (!item) return;
 
     // Stop any playing video first
-    const oldVid = mediaWrap.querySelector('video');
-    if (oldVid) oldVid.pause();
+    LetterVideo.stop(mediaWrap);
     mediaWrap.innerHTML = '';
 
     const isVideo = /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(item.url);
     if (isVideo) {
       const vid = document.createElement('video');
       vid.src = item.url;
-      vid.autoplay = true; vid.loop = true; vid.muted = true; vid.playsInline = true;
+      vid.autoplay = true; vid.loop = true; vid.muted = false; vid.playsInline = true;
       vid.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;border-radius:1px;';
       mediaWrap.appendChild(vid);
-      vid.play().catch(() => { });
+      LetterVideo.attach(vid, mediaWrap);
     } else {
       const img = document.createElement('img');
       img.src = item.url;
@@ -773,6 +774,8 @@ function _initSecretMemory(config) {
   }
 
   function _openModal() {
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
     currentIndex = 0;
     modal.style.display = 'flex';
     modal.setAttribute('aria-hidden', 'false');
@@ -792,7 +795,7 @@ function _initSecretMemory(config) {
       });
     });
 
-    setTimeout(() => {
+    openTimer = setTimeout(() => {
       if (polaroid) {
         polaroid.style.opacity = '1';
         polaroid.style.filter = 'blur(0px)';
@@ -802,6 +805,9 @@ function _initSecretMemory(config) {
   }
 
   function _closeModal() {
+    clearTimeout(openTimer);
+    clearTimeout(closeTimer);
+    LetterVideo.stop(mediaWrap);
     if (polaroid) {
       polaroid.style.transform = 'rotate(-2.5deg) translateY(40px) scale(0.88)';
       polaroid.style.opacity = '0';
@@ -814,11 +820,9 @@ function _initSecretMemory(config) {
     if (nextBtn) nextBtn.style.display = 'none';
     if (counterEl) counterEl.style.display = 'none';
 
-    setTimeout(() => {
+    closeTimer = setTimeout(() => {
       modal.style.display = 'none';
       modal.setAttribute('aria-hidden', 'true');
-      const vid = mediaWrap ? mediaWrap.querySelector('video') : null;
-      if (vid) vid.pause();
       if (mediaWrap) mediaWrap.innerHTML = '';
     }, 750);
   }
@@ -1219,12 +1223,17 @@ function _initMusicPlayer(config) {
 
   // Auto-play when letter state becomes visible
   window.__playMusic = tryPlay;
+  window.__pauseMusic = () => {
+    const wasPlaying = playing;
+    audio.pause();
+    playing = false;
+    fab.classList.add('muted');
+    return wasPlaying;
+  };
 
   fab.addEventListener('click', async () => {
     if (playing) {
-      audio.pause();
-      playing = false;
-      fab.classList.add('muted');
+      window.__pauseMusic();
     } else {
       await tryPlay();
     }

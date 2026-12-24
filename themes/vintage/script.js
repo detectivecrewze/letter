@@ -1202,8 +1202,7 @@ function _initSecretMemory(config) {
     const item = list[idx];
     if (!item) return;
 
-    const oldVid = mediaWrap.querySelector('video');
-    if (oldVid) oldVid.pause();
+    LetterVideo.stop(mediaWrap);
     mediaWrap.innerHTML = '';
 
     const src     = item.url || item.src || item;
@@ -1212,10 +1211,10 @@ function _initSecretMemory(config) {
     if (isVideo) {
       const vid = document.createElement('video');
       vid.src = src; vid.autoplay = true; vid.loop = true;
-      vid.muted = true; vid.playsInline = true;
+      vid.muted = false; vid.playsInline = true;
       vid.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block;';
       mediaWrap.appendChild(vid);
-      vid.play().catch(() => {});
+      LetterVideo.attach(vid, mediaWrap);
     } else {
       const img = document.createElement('img');
       img.src = src;
@@ -1250,8 +1249,7 @@ function _initSecretMemory(config) {
   };
 
   const close = () => {
-    const vid = mediaWrap.querySelector('video');
-    if (vid) vid.pause();
+    LetterVideo.stop(mediaWrap);
     modal.setAttribute('aria-hidden', 'true');
   };
 
@@ -1320,12 +1318,17 @@ function _initMusicPlayer(config) {
   };
 
   window.__playMusic = tryPlay;
+  window.__pauseMusic = () => {
+    const wasPlaying = playing;
+    audio.pause();
+    playing = false;
+    fab.classList.add('muted');
+    return wasPlaying;
+  };
 
   fab.addEventListener('click', async () => {
     if (playing) {
-      audio.pause();
-      playing = false;
-      fab.classList.add('muted');
+      window.__pauseMusic();
     } else {
       await tryPlay();
     }
