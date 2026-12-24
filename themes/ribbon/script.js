@@ -1061,7 +1061,7 @@ async function _typewriteLetter(config) {
       toEl.classList.add('has-content');
     }
 
-    body.innerHTML = _formatContent(config.letterContent || config.letter_body || '');
+    LetterReading.renderParagraphs(body, config.letterContent || config.letter_body || '');
 
     const fromStr = config.from || config.senderName || '';
     const fromEl = document.getElementById('letter-from');
@@ -1074,94 +1074,102 @@ async function _typewriteLetter(config) {
     return;
   }
 
-  // ── 0. Type the title ──
-  if (config.title) {
-    const titleEl = document.getElementById('letter-title');
-    if (titleEl) {
-      titleEl.textContent = '';
-      await _typewriteSimple('letter-title', config.title, 55);
-      // Reveal underline after title is typed
-      const tuEl = document.querySelector('.title-underline');
-      if (tuEl) tuEl.classList.add('is-visible');
-      await _delay(400);
-    }
-  }
-
-  // ── 1. Type the date ──
-  const dateEl = document.getElementById('letter-date');
-  if (dateEl) {
-    const dateStr = config.date || _formatDate(new Date());
-    dateEl.textContent = '';
-    await _typewriteSimple('letter-date', dateStr, 45);
-    await _delay(300);
-  }
-
-  // ── 2. Type salutation ──
-  const salutation = (config.salutation || config.letterTo || config.recipientName || config.to || '')
-    .trim() || 'Dear Kamu';
-
-  const toEl = document.getElementById('letter-to');
-  if (toEl) {
-    toEl.textContent = '';
-    await _typewriteSimple('letter-to', salutation, 60);
-    toEl.classList.add('has-content');
-    await _delay(500);
-  }
-
-  // ── 3. Type body paragraphs ──
-  const raw = (config.letterContent || config.letter_body || '').trim();
-  const paragraphs = raw.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
-
-  const cursor = document.createElement('span');
-  cursor.className = 'tw-cursor';
-  cursor.setAttribute('aria-hidden', 'true');
-
-  for (let pi = 0; pi < paragraphs.length; pi++) {
-    const p = document.createElement('p');
-    body.appendChild(p);
-    p.appendChild(cursor);
-
-    for (const ch of paragraphs[pi]) {
-      if (ch === '\n') {
-        const br = document.createElement('br');
-        p.insertBefore(br, cursor);
-        await _delay(TW_CHAR_DELAY * 3.5);
-      } else {
-        const textNode = document.createTextNode(ch);
-        p.insertBefore(textNode, cursor);
-
-        // Auto-scroll
-        const scrollEl = document.querySelector('.letter-scroll');
-        if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
-
-        const delay = (ch === '.' || ch === ',' || ch === '!' || ch === '?')
-          ? TW_CHAR_DELAY * 3.5
-          : TW_CHAR_DELAY + (Math.random() * 10 - 5);
-        await _delay(delay);
+  const typing = LetterReading.startTyping();
+  try {
+    // ── 0. Type the title ──
+    if (config.title) {
+      const titleEl = document.getElementById('letter-title');
+      if (titleEl) {
+        titleEl.textContent = '';
+        await _typewriteSimple('letter-title', config.title, 55);
+        // Reveal underline after title is typed
+        const tuEl = document.querySelector('.title-underline');
+        if (tuEl) tuEl.classList.add('is-visible');
+        await LetterReading.wait(400);
       }
     }
 
-    cursor.remove();
-    if (pi < paragraphs.length - 1) {
-      await _delay(TW_PARA_PAUSE);
-      body.appendChild(cursor);
+    // ── 1. Type the date ──
+    const dateEl = document.getElementById('letter-date');
+    if (dateEl) {
+      const dateStr = config.date || _formatDate(new Date());
+      dateEl.textContent = '';
+      await _typewriteSimple('letter-date', dateStr, 45);
+      await LetterReading.wait(300);
     }
-  }
 
-  // ── 4. Type signature ──
-  const fromStr = config.from || config.senderName || '';
-  if (fromStr) {
-    await _delay(800);
-    const fromEl = document.getElementById('letter-from');
-    if (fromEl) {
-      fromEl.textContent = '';
-      await _typewriteSimple('letter-from', fromStr, 80);
-      fromEl.classList.add('has-content');
+    // ── 2. Type salutation ──
+    const salutation = (config.salutation || config.letterTo || config.recipientName || config.to || '')
+      .trim() || 'Dear Kamu';
+
+    const toEl = document.getElementById('letter-to');
+    if (toEl) {
+      toEl.textContent = '';
+      await _typewriteSimple('letter-to', salutation, 60);
+      toEl.classList.add('has-content');
+      await LetterReading.wait(500);
     }
-  }
 
-  await _delay(600);
-  _showSaveContainer(config);
+    // ── 3. Type body paragraphs ──
+    const raw = (config.letterContent || config.letter_body || '').trim();
+    const paragraphs = raw.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+
+    const cursor = document.createElement('span');
+    cursor.className = 'tw-cursor';
+    cursor.setAttribute('aria-hidden', 'true');
+
+    for (let pi = 0; pi < paragraphs.length; pi++) {
+      const p = document.createElement('p');
+      body.appendChild(p);
+      p.appendChild(cursor);
+
+      for (const ch of paragraphs[pi]) {
+        if (ch === '\n') {
+          const br = document.createElement('br');
+          p.insertBefore(br, cursor);
+          await LetterReading.wait(TW_CHAR_DELAY * 3.5);
+        } else {
+          const textNode = document.createTextNode(ch);
+          p.insertBefore(textNode, cursor);
+
+          // Auto-scroll
+          const scrollEl = document.querySelector('.letter-scroll');
+          if (scrollEl) scrollEl.scrollTop = scrollEl.scrollHeight;
+
+          const delay = (ch === '.' || ch === ',' || ch === '!' || ch === '?')
+            ? TW_CHAR_DELAY * 3.5
+            : TW_CHAR_DELAY + (Math.random() * 10 - 5);
+          await LetterReading.wait(delay);
+        }
+      }
+
+      cursor.remove();
+      if (pi < paragraphs.length - 1) {
+        await LetterReading.wait(TW_PARA_PAUSE);
+        body.appendChild(cursor);
+      }
+    }
+
+    // ── 4. Type signature ──
+    const fromStr = config.from || config.senderName || '';
+    if (fromStr) {
+      await LetterReading.wait(800);
+      const fromEl = document.getElementById('letter-from');
+      if (fromEl) {
+        fromEl.textContent = '';
+        await _typewriteSimple('letter-from', fromStr, 80);
+        fromEl.classList.add('has-content');
+      }
+    }
+
+    await LetterReading.wait(600);
+    _showSaveContainer(config);
+  } catch (error) {
+    if (!typing.wasSkipped(error)) throw error;
+    await _typewriteLetter({ ...config, _forceSkipTW: true, _readerSkipped: true });
+  } finally {
+    typing.finish();
+  }
 }
 
 async function _typewriteSimple(elId, text, speed) {
@@ -1170,7 +1178,7 @@ async function _typewriteSimple(elId, text, speed) {
   el.textContent = '';
   for (const ch of text) {
     el.textContent += ch;
-    await _delay(speed);
+    await LetterReading.wait(speed);
   }
 }
 
@@ -1505,6 +1513,7 @@ function _initMusicPlayer(config) {
 
   const playlist = config.playlist || [];
   if (playlist.length === 0) return;
+  audio.loop = playlist.length === 1;
 
   let trackIdx = 0;
   let playing   = false;
@@ -1552,13 +1561,8 @@ function _initMusicPlayer(config) {
   });
 
   audio.addEventListener('ended', () => {
-    if (trackIdx < playlist.length - 1) {
-      setTrack(trackIdx + 1);
-      tryPlay();
-    } else {
-      playing = false;
-      fab.classList.add('muted');
-    }
+    setTrack((trackIdx + 1) % playlist.length);
+    tryPlay();
   });
 
   setTimeout(() => fab.classList.add('visible'), 2000);

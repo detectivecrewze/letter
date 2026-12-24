@@ -560,7 +560,7 @@ async function _typewriteLetter(config) {
 
       const raw = (config.letter_body || '').trim();
       const paragraphs = raw.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
-      bodyEl.innerHTML = paragraphs.map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+      LetterReading.renderParagraphs(bodyEl, raw);
     }
 
     if (config.from) _setText('letter-from', config.from);
@@ -577,7 +577,7 @@ async function _typewriteLetter(config) {
     }
     _initSecretMemory(config);
 
-    if (params.get('openMemory') === '1' && config.secretMediaList && config.secretMediaList.length) {
+    if ((config._readerSkipped || params.get('openMemory') === '1') && config.secretMediaList && config.secretMediaList.length) {
       setTimeout(() => {
         document.getElementById('letter-end')?.scrollIntoView({ behavior: 'smooth', block: 'end' });
         if (secretBtn) secretBtn.click();
@@ -586,107 +586,115 @@ async function _typewriteLetter(config) {
     return;
   }
 
-  // ── Typewriter Mode (Normal) ───────────────────────────
-  // 1. Type Title (Top)
-  if (config.title) {
-    await _typewriteSimple('letter-title', config.title, 80);
-    await _delay(600);
-  }
+  const typing = LetterReading.startTyping();
+  try {
+    // ── Typewriter Mode (Normal) ───────────────────────────
+    // 1. Type Title (Top)
+    if (config.title) {
+      await _typewriteSimple('letter-title', config.title, 80);
+      await LetterReading.wait(600);
+    }
 
-  // 1.5 Type Date
-  if (config.date) {
-    await _typewriteSimple('letter-date', config.date, 60);
-    await _delay(300);
-  }
+    // 1.5 Type Date
+    if (config.date) {
+      await _typewriteSimple('letter-date', config.date, 60);
+      await LetterReading.wait(300);
+    }
 
-  // 2. Type Recipient Name / Salutation
-  if (config.salutation) {
-    await _typewriteSimple('letter-to', config.salutation, 80);
-    await _delay(800);
-  }
+    // 2. Type Recipient Name / Salutation
+    if (config.salutation) {
+      await _typewriteSimple('letter-to', config.salutation, 80);
+      await LetterReading.wait(800);
+    }
 
-  // 3. Type Body
-  const bodyEl = document.getElementById('letter-body');
-  if (bodyEl) {
-    if (config.fontFamily) bodyEl.classList.add(`font-${config.fontFamily}`);
-    if (config.fontSize) bodyEl.classList.add(config.fontSize);
+    // 3. Type Body
+    const bodyEl = document.getElementById('letter-body');
+    if (bodyEl) {
+      if (config.fontFamily) bodyEl.classList.add(`font-${config.fontFamily}`);
+      if (config.fontSize) bodyEl.classList.add(config.fontSize);
 
-    const raw = (config.letter_body || '').trim();
-    const paragraphs = raw.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
+      const raw = (config.letter_body || '').trim();
+      const paragraphs = raw.split(/\n{2,}/).map(p => p.trim()).filter(Boolean);
 
-    const cursor = document.createElement('span');
-    cursor.className = 'typewriter-cursor';
-    cursor.setAttribute('aria-hidden', 'true');
+      const cursor = document.createElement('span');
+      cursor.className = 'typewriter-cursor';
+      cursor.setAttribute('aria-hidden', 'true');
 
-    for (let pi = 0; pi < paragraphs.length; pi++) {
-      const para = paragraphs[pi];
-      const p = document.createElement('p');
-      p.style.opacity = '0';
-      bodyEl.appendChild(p);
-      p.appendChild(cursor);
+      for (let pi = 0; pi < paragraphs.length; pi++) {
+        const para = paragraphs[pi];
+        const p = document.createElement('p');
+        p.style.opacity = '0';
+        bodyEl.appendChild(p);
+        p.appendChild(cursor);
 
-      await _delay(150);
-      p.style.transition = 'opacity 0.4s';
-      p.style.opacity = '1';
+        await LetterReading.wait(150);
+        p.style.transition = 'opacity 0.4s';
+        p.style.opacity = '1';
 
-      for (const ch of para) {
-        if (ch === '\n') {
-          const br = document.createElement('br');
-          p.insertBefore(br, cursor);
-          await _delay(TW_CHAR_DELAY * 4);
-        } else {
-          const textNode = document.createTextNode(ch);
-          p.insertBefore(textNode, cursor);
+        for (const ch of para) {
+          if (ch === '\n') {
+            const br = document.createElement('br');
+            p.insertBefore(br, cursor);
+            await LetterReading.wait(TW_CHAR_DELAY * 4);
+          } else {
+            const textNode = document.createTextNode(ch);
+            p.insertBefore(textNode, cursor);
 
-          // Smart autoscroll: only if user is already near the bottom
-          const isAtBottom = (window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 120);
-          if (isAtBottom) {
-            cursor.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+            // Smart autoscroll: only if user is already near the bottom
+            const isAtBottom = (window.innerHeight + window.scrollY) >= (document.body.offsetHeight - 120);
+            if (isAtBottom) {
+              cursor.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+            }
+
+            const delay = ch === '.' || ch === ',' || ch === '!' || ch === '?'
+              ? TW_CHAR_DELAY * 4
+              : TW_CHAR_DELAY + (Math.random() * 12 - 6);
+
+            await LetterReading.wait(delay);
           }
-
-          const delay = ch === '.' || ch === ',' || ch === '!' || ch === '?'
-            ? TW_CHAR_DELAY * 4
-            : TW_CHAR_DELAY + (Math.random() * 12 - 6);
-
-          await _delay(delay);
         }
+        cursor.remove();
+        await LetterReading.wait(TW_PARA_PAUSE);
       }
-      cursor.remove();
-      await _delay(TW_PARA_PAUSE);
     }
-  }
 
-  // 4. Type Signature (Bottom)
-  if (config.from) {
-    await _delay(800);
-    await _typewriteSimple('letter-from', config.from, 110);
-  }
+    // 4. Type Signature (Bottom)
+    if (config.from) {
+      await LetterReading.wait(800);
+      await _typewriteSimple('letter-from', config.from, 110);
+    }
 
-  // 5. Dramatic pause — let the reader breathe and absorb the last words
-  await _delay(1500);
+    // 5. Dramatic pause — let the reader breathe and absorb the last words
+    await LetterReading.wait(1500);
 
-  // 6. Reveal the action buttons
-  const saveBtnContainer = document.getElementById('save-letter-container');
-  const secretBtn = document.getElementById('btn-secret-memory');
+    // 6. Reveal the action buttons
+    const saveBtnContainer = document.getElementById('save-letter-container');
+    const secretBtn = document.getElementById('btn-secret-memory');
 
-  if (saveBtnContainer) {
-    // Only show the secret button if secretMediaList has items
+    if (saveBtnContainer) {
+      // Only show the secret button if secretMediaList has items
+      if (config.secretMediaList && config.secretMediaList.length && secretBtn) {
+        secretBtn.style.display = 'inline-flex';
+      }
+      saveBtnContainer.style.display = 'block';
+      setTimeout(() => { saveBtnContainer.style.opacity = '1'; }, 50);
+    }
+
+    // 7. Init Secret Memory Modal
+    _initSecretMemory(config);
+
+    // 8. Auto-open Secret Memory
     if (config.secretMediaList && config.secretMediaList.length && secretBtn) {
-      secretBtn.style.display = 'inline-flex';
+      setTimeout(() => {
+        document.getElementById('letter-end')?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        secretBtn.click();
+      }, 150);
     }
-    saveBtnContainer.style.display = 'block';
-    setTimeout(() => { saveBtnContainer.style.opacity = '1'; }, 50);
-  }
-
-  // 7. Init Secret Memory Modal
-  _initSecretMemory(config);
-
-  // 8. Auto-open Secret Memory
-  if (config.secretMediaList && config.secretMediaList.length && secretBtn) {
-    setTimeout(() => {
-      document.getElementById('letter-end')?.scrollIntoView({ behavior: 'smooth', block: 'end' });
-      secretBtn.click();
-    }, 150);
+  } catch (error) {
+    if (!typing.wasSkipped(error)) throw error;
+    await _typewriteLetter({ ...config, _forceSkipTW: true, _readerSkipped: true });
+  } finally {
+    typing.finish();
   }
 }
 
@@ -698,7 +706,7 @@ async function _typewriteSimple(elId, text, speed) {
 
   for (const ch of text) {
     el.textContent += ch;
-    await _delay(speed);
+    await LetterReading.wait(speed);
   }
 }
 
@@ -1174,6 +1182,7 @@ function _initMusicPlayer(config) {
 
   const playlist = config.playlist || [];
   if (playlist.length === 0) return;
+  audio.loop = playlist.length === 1;
 
   let trackIdx = 0;
   let playing   = false;
@@ -1222,13 +1231,8 @@ function _initMusicPlayer(config) {
   });
 
   audio.addEventListener('ended', () => {
-    if (trackIdx < playlist.length - 1) {
-      setTrack(trackIdx + 1);
-      tryPlay();
-    } else {
-      playing = false;
-      fab.classList.add('muted');
-    }
+    setTrack((trackIdx + 1) % playlist.length);
+    tryPlay();
   });
 
   setTimeout(() => fab.classList.add('visible'), 2000);
