@@ -122,6 +122,7 @@
     ['@username atau link profil', '@username or profile link'],
     ['Saya sudah memastikan akun penerima tidak private. Pengiriman DM bergantung pada pengaturan akun penerima.', 'I have confirmed that the recipient account is public. DM delivery depends on the recipient account settings.'],
     ['Tanggal kirim', 'Delivery date'], ['Jam kirim', 'Delivery time'], ['Zona waktu', 'Time zone'],
+    ['Slot 31 Desember 2026 dan 1 Januari 2027 sudah penuh. Silakan pilih tanggal lain.', 'Delivery slots for 31 December 2026 and 1 January 2027 are fully booked. Please choose another date.'],
     ['Pilih tanggal', 'Choose a date'], ['Pilih jam', 'Choose a time'],
     ['Jadwal berlaku setelah admin mengonfirmasi dan pembayaran tambahan selesai. Untuk kirim anonymous, pastikan isi surat juga tidak mengungkap identitasmu.', 'The schedule is confirmed after our team approves it and the extra payment is complete. For anonymous delivery, make sure the letter itself does not reveal your identity.'],
     ['Lanjut ke WhatsApp ↗', 'Continue to WhatsApp ↗'],

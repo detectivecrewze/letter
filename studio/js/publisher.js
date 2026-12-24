@@ -4,6 +4,8 @@
  */
 const Publisher = (() => {
   let _isPublishing = false;
+  const FULL_DELIVERY_DATES = new Set(['2026-12-31', '2027-01-01']);
+  const FULL_DELIVERY_MESSAGE = 'Slot 31 Desember 2026 dan 1 Januari 2027 sudah penuh. Silakan pilih tanggal lain.';
 
   function init() {
     document.getElementById('submit-btn')?.addEventListener('click', _handlePublishClick);
@@ -24,6 +26,9 @@ const Publisher = (() => {
       });
     });
     document.getElementById('delivery-timezone')?.addEventListener('change', _syncDeliveryMinDate);
+    document.addEventListener('change', (event) => {
+      if (event.target.matches('#letter-studio-language select')) _syncDeliveryDisplays();
+    });
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && !document.getElementById('modal-delivery-request')?.classList.contains('hidden')) _closeDeliveryRequest();
     });
@@ -555,6 +560,19 @@ const Publisher = (() => {
       timeDisplay.textContent = time || LetterI18n.t('Pilih jam');
       timeDisplay.classList.toggle('is-filled', Boolean(time));
     }
+    _syncDeliveryAvailability();
+  }
+
+  function _syncDeliveryAvailability() {
+    const input = document.getElementById('delivery-date');
+    const full = FULL_DELIVERY_DATES.has(input?.value);
+    input?.setCustomValidity(full ? LetterI18n.t(FULL_DELIVERY_MESSAGE) : '');
+    if (full) input?.setAttribute('aria-invalid', 'true');
+    else input?.removeAttribute('aria-invalid');
+    document.getElementById('delivery-date-availability')?.classList.toggle('text-red-700', full);
+    const submit = document.getElementById('btn-submit-delivery-request');
+    if (submit) submit.disabled = full;
+    return !full;
   }
 
   function _validSocialProfile(value, channel) {
@@ -587,6 +605,11 @@ const Publisher = (() => {
     const time = document.getElementById('delivery-time')?.value || '';
     const zone = document.getElementById('delivery-timezone')?.value || 'Asia/Jakarta';
     const offsets = { 'Asia/Jakarta': '+07:00', 'Asia/Makassar': '+08:00', 'Asia/Jayapura': '+09:00', 'Asia/Kuala_Lumpur': '+08:00' };
+    if (!_syncDeliveryAvailability()) {
+      Studio.showToast(LetterI18n.t(FULL_DELIVERY_MESSAGE));
+      document.getElementById('delivery-date')?.focus();
+      return;
+    }
     if (!['anonymous', 'courier'].includes(mode) || !['whatsapp', 'instagram', 'tiktok'].includes(channel) || !offsets[zone]) return;
     if (channel === 'whatsapp' && (!/^\+?[\d\s().-]+$/.test(recipientNumber) || !/^\+?\d{8,15}$/.test(recipientNumber.replace(/[\s().-]/g, '')))) {
       Studio.showToast(LetterI18n.t('Isi nomor WhatsApp penerima dengan kode negara, misalnya +62 atau +60.'));
